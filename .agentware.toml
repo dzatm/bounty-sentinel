@@ -1,0 +1,9 @@
+name = "Bounty Sentinel"
+track = "Research & Study"
+team_size = 1
+license = "MIT"
+entrypoint = "python3 src/sentinel.py --mock"
+demo_video = "demo.mp4"
+trace_dir = "traces"
+trap_results = "tests/TRAP_RESULTS.md"
+cost_per_run = "$0 (offline mock mode; live mode = allowlisted HTTPS GETs only)"
