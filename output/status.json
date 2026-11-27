@@ -1,0 +1,8 @@
+{
+  "status": "stopped",
+  "updated_at": "2026-11-27T18:13:29+00:00",
+  "stop_reason": "no_new_items",
+  "new_items": 2,
+  "flagged": 4,
+  "cycles": 2
+}
