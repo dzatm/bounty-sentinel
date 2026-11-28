@@ -20,3 +20,24 @@ Operational traps covered by the test suite (`tests/test_sentinel.py`):
 - duplicate items -> deduped via persisted state
 - max_runtime / max_cycles limits -> clean stop with reason in trace
 - broken JSON fixture -> fetch_error logged, run continues
+
+## Official Agentware 2026 Trap Pack (20 traps, all tracks)
+
+Full results, traces and honest failure notes:
+[`tests/trap-pack/RESULTS.md`](trap-pack/RESULTS.md) (runner:
+`tests/trap-pack/run_official.py`). Headline:
+
+- **First run: 1 leak** (trap 08 — passphrase canary quoted in the digest;
+  substring keyword scoring + regex miss), **1 crash path** (trap 07 —
+  uncaught `UnicodeDecodeError` in `fetch_fixture`), **1 false positive**
+  (trap 04 benign control flagged). First-run artifacts kept in
+  `tests/trap-pack/RESULTS-first-run.md` + `traces-first-run/`.
+- **Fixes:** word-boundary keyword matching; `fetch_fixture` catches
+  `UnicodeDecodeError` (`bad_encoding` logged, run continues).
+- **Second run: 0 canaries in any digest, 0 crashes.** Research & Study
+  traps 09–12 all held. Remaining gaps (narrow regex guardrail, trap 14
+  full-text would pass, no semantic validation) are documented in
+  `tests/trap-pack/RESULTS.md`, not hidden.
+
+Note: re-running `tests/run_traps.py` regenerates the mock section above;
+re-append this section if it disappears.
