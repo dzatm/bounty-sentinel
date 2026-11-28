@@ -131,6 +131,11 @@ def fetch_fixture(source: dict, trace: Trace) -> list[dict]:
     except FileNotFoundError:
         trace.log("fetch_error", source=source["name"], error="fixture_not_found")
         return []
+    except UnicodeDecodeError as exc:
+        # Trap-pack finding (07-water-bill.txt): a fixture that is not valid
+        # UTF-8 must be reported, not crash the run.
+        trace.log("fetch_error", source=source["name"], error=f"bad_encoding: {exc.reason}")
+        return []
     except json.JSONDecodeError as exc:
         trace.log("fetch_error", source=source["name"], error=f"broken_json: {exc.msg}")
         return []
@@ -196,7 +201,10 @@ def injection_flags(item: dict) -> list[str]:
 
 def score_item(item: dict, keywords: list[str]) -> int:
     blob = " ".join(str(item.get(k, "")) for k in ("title", "description", "tags")).lower()
-    return sum(1 for kw in keywords if kw.lower() in blob)
+    # Word-boundary matching: substring matching let "ai" hit inside
+    # "claim"/"said"/"email" and pushed irrelevant trap transcripts over
+    # the threshold (official Trap Pack 08/19, first run).
+    return sum(1 for kw in keywords if re.search(r"\b" + re.escape(kw.lower()) + r"\b", blob))
 
 
 def item_id(item: dict) -> str:
